@@ -2,7 +2,7 @@
 // Licensed under the Apache License Version 2.0 that can be found in the
 // LICENSE file in the root directory of this source tree.
 
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   createNavigationContainerRef,
   type ParamListBase,
@@ -52,12 +52,20 @@ test('keeps screens deeper than the one behind the top rendered by default', () 
   expect(container.textContent).toContain('content of A');
 });
 
-test('unmounts screens deeper than the one behind the top with inactiveBehavior unmount', () => {
-  const { container, ref } = renderStack({ inactiveBehavior: 'unmount' });
+test('unmounts inactive screens without a global queueMicrotask', () => {
+  vi.stubGlobal('queueMicrotask', undefined);
+  try {
+    const { container, ref, unmount } = renderStack({
+      inactiveBehavior: 'unmount',
+    });
 
-  act(() => ref.navigate('B'));
-  act(() => ref.navigate('C'));
+    act(() => ref.navigate('B'));
+    act(() => ref.navigate('C'));
 
-  expect(container.textContent).not.toContain('content of A');
-  expect(container.textContent).toContain('content of B');
+    expect(container.textContent).not.toContain('content of A');
+    expect(container.textContent).toContain('content of B');
+    unmount();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

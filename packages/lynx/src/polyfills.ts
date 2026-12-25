@@ -79,13 +79,3 @@ if (typeof String.prototype.replaceAll !== 'function') {
     return this.replace(new RegExp(escaped, 'g'), replacement as string);
   });
 }
-
-const globals = globalThis as {
-  queueMicrotask?: (callback: () => void) => void;
-};
-
-if (typeof globals.queueMicrotask !== 'function') {
-  globals.queueMicrotask = (callback: () => void) => {
-    Promise.resolve().then(callback);
-  };
-}
