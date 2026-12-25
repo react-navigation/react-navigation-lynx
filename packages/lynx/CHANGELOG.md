@@ -1,5 +1,11 @@
 # @react-navigation/lynx
 
+## 0.4.7
+
+### Patch Changes
+
+- Remove the global `queueMicrotask` polyfill so destroying a navigation card no longer prevents other cards in the same Lynx group from rendering updates. Upgrade `@react-navigation/core` to 8.0.0-alpha.37, which schedules option changes with a local Promise. ([#35](https://github.com/react-navigation/react-navigation-lynx/pull/35))
+
 ## 0.4.6
 
 ### Patch Changes
