@@ -9,5 +9,6 @@ packages:
   - lynx-screens
 
 allowBuilds:
+  '@parcel/watcher': false
   core-js: true
   esbuild: true

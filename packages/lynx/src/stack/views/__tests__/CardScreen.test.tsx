@@ -4,6 +4,7 @@
 
 import { expect, test, vi } from 'vitest';
 import {
+  CommonActions,
   createNavigationContainerRef,
   type ParamListBase,
 } from '@react-navigation/core';
@@ -31,6 +32,48 @@ const renderStack = (screenOptions: LynxStackNavigationOptions = {}) => {
 
   return { ...result, ref };
 };
+
+function dismissNatively(content: HTMLElement) {
+  const screen = content.closest('ls-stack-screen');
+  const view = content.ownerDocument.defaultView;
+  if (!screen || !view) {
+    throw new Error('Expected a mounted stack screen');
+  }
+
+  act(() => {
+    screen.dispatchEvent(
+      new view.CustomEvent('bindEvent:OnDismiss', {
+        detail: { isNativeDismiss: true },
+      })
+    );
+  });
+}
+
+test('dismisses the screen even when it has parameter history', () => {
+  const { getByText, container, ref } = renderStack();
+
+  act(() => ref.navigate('B'));
+  act(() => ref.dispatch(CommonActions.pushParams({ page: 2 })));
+  expect(ref.getCurrentRoute()?.params).toEqual({ page: 2 });
+
+  dismissNatively(getByText('content of B'));
+
+  expect(ref.getCurrentRoute()?.name).toBe('A');
+  expect(container.textContent).not.toContain('content of B');
+});
+
+test('a late native dismissal only removes the screen that sent it', () => {
+  const { getByText, ref } = renderStack();
+
+  act(() => ref.navigate('B'));
+  act(() => ref.navigate('C'));
+  dismissNatively(getByText('content of B'));
+
+  expect(ref.getRootState()?.routes.map((route) => route.name)).toEqual([
+    'A',
+    'C',
+  ]);
+});
 
 test('keeps a popped screen rendered until the native side dismisses it', () => {
   const { container, ref } = renderStack();

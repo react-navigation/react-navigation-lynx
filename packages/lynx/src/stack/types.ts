@@ -85,6 +85,7 @@ export type LynxStackOptionsArgs<
 
 export type LynxStackNavigationHelpers = NavigationHelpers<
   ParamListBase,
+  StackNavigationState<ParamListBase>,
   LynxStackNavigationEventMap
 >;
 
