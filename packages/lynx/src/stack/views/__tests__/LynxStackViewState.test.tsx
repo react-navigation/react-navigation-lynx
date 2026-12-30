@@ -72,6 +72,7 @@ function getParent(): LynxStackNavigationProp<ParamListBase> {
 const navigation = {
   addListener: () => () => {},
   canGoBack: () => false,
+  dismiss: () => {},
   dispatch: () => {},
   getParent,
   getState: () => ({
@@ -317,7 +318,7 @@ test('retains a natively dismissed route if it stayed in navigation state', () =
     keys: ['C'],
   });
 
-  // The pop action following the native dismissal didn't remove the route, e.g.
+  // The dismiss action didn't remove the route, e.g.
   // when a 'beforeRemove' listener prevented it.
   state = syncState(state, [A, B, C]);
 

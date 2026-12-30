@@ -59,30 +59,22 @@ function LynxStackViewContent({
     const currentState = navigation.getState();
     const index = currentState.routes.findIndex((route) => route.key === key);
 
-    if (index === -1) {
+    if (index === -1 || index > currentState.index) {
       return;
     }
 
-    const dismissCount = currentState.index - index + 1;
-
-    if (dismissCount < 1) {
-      return;
-    }
-
-    // The native side has already taken these screens off the stack, so the
-    // reducer must not keep them rendered waiting for a pop animation. A sheet
-    // whose dismissal was prevented is the exception: it is still there.
+    // Only a screen already removed by the native host can skip its exit animation.
     if (markNativelyDismissed) {
       dispatch({
         type: 'ADD_NATIVELY_DISMISSED_ROUTES',
-        keys: currentState.routes
-          .slice(index, currentState.index + 1)
-          .map((route) => route.key),
+        keys: [key],
       });
     }
 
+    // Each native event identifies one screen. POP can consume its params
+    // history or remove screens pushed above it while the event was in flight.
     navigation.dispatch({
-      ...StackActions.pop(dismissCount),
+      ...StackActions.dismiss(),
       source: key,
       target: currentState.key,
     });
@@ -90,15 +82,8 @@ function LynxStackViewContent({
 
   // A prevented dismiss still has to reach the router: that is what gives
   // `usePreventRemove` its `beforeRemove` event to act on.
-  const onNativeDismissPrevented = (key: string) => {
-    const currentState = navigation.getState();
-
-    navigation.dispatch({
-      ...StackActions.pop(),
-      source: key,
-      target: currentState.key,
-    });
-  };
+  const onNativeDismissPrevented = (key: string) =>
+    onNativeDismiss({ key, markNativelyDismissed: false });
 
   const cards: ReactElement[] = [];
   // The native sheet is its own host, so these render outside the stack host
